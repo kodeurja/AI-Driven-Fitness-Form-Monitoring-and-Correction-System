@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitness Form AI - Real-Time AI Fitness Coach</title>
+    <meta name="description"
+        content="Real-time AI-powered fitness form monitoring with instant voice feedback and personalized coaching">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css?v=1.5">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <!-- Main Container -->
+    <div class="app-container">
+
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <div class="logo-icon">💪</div>
+                <h1>Fitness Form AI</h1>
+            </div>
+            <div class="header-status">
+                <div class="status-indicator" id="apiStatus">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Connecting...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- Landing Screen -->
+            <div class="screen" id="landingScreen">
+                <div class="welcome-content">
+                    <h2 class="welcome-title">AI Fitness Trainer</h2>
+                    <p class="welcome-subtitle">Your personal AI fitness coach that guides workouts, corrects posture in
+                        real time, and suggests diet plans based on your fitness goals.</p>
+
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <div class="feature-icon">👁️</div>
+                            <h3>AI Pose Detection</h3>
+                            <p>Real-time tracking of arms, legs, spine, and knees</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">🎯</div>
+                            <h3>Postural Correction</h3>
+                            <p>Instant voice and text feedback to improve your form</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">🥗</div>
+                            <h3>Diet Suggestion</h3>
+                            <p>Personalized meal plans based on your fitness goal</p>
+                        </div>
+                    </div>
+
+                    <div class="auth-buttons" style="position: relative; z-index: 500;">
+                        <button type="button" class="btn btn-primary btn-large" id="showLoginBtn">
+                            <span>Login</span>
+                            <span class="btn-icon">🔑</span>
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-large" id="showSignupBtn">
+                            <span>Sign Up</span>
+                            <span class="btn-icon">👤</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Auth Modal -->
+            <div class="modal hidden" id="authModal">
+                <div class="modal-content">
+                    <span class="close-modal" id="closeAuthModal">&times;</span>
+
+                    <!-- Login Form -->
+                    <div id="loginFormContainer">
+                        <h2 class="auth-title">Welcome Back</h2>
+                        <form id="loginForm" class="auth-form">
+                            <div class="form-group">
+                                <label for="loginUsername">Username</label>
+                                <div class="input-with-icon">
+                                    <input type="text" id="loginUsername" required placeholder="Enter username">
+                                    <span class="input-icon">👤</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="loginPassword">Password</label>
+                                <div class="input-with-icon">
+                                    <input type="password" id="loginPassword" required placeholder="Enter password">
+                                    <span class="input-icon">🔒</span>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-full">Login</button>
+                            <p class="auth-switch">Don't have an account? <a href="#" id="switchToSignup">Sign Up</a>
+                            </p>
+                        </form>
+                    </div>
+
+                    <!-- Sign Up Form -->
+                    <div id="signupFormContainer" class="hidden">
+                        <h2 class="auth-title">Create Account</h2>
+                        <form id="signupForm" class="auth-form">
+                            <div class="form-group">
+                                <label for="signupUsername">Username</label>
+                                <div class="input-with-icon">
+                                    <input type="text" id="signupUsername" required placeholder="Pick a username">
+                                    <span class="input-icon">👤</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="signupPassword">Password</label>
+                                <div class="input-with-icon">
+                                    <input type="password" id="signupPassword" required
+                                        placeholder="Create password (min 6 chars)">
+                                    <span class="input-icon">🔒</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="signupConfirmPassword">Confirm Password</label>
+                                <div class="input-with-icon">
+                                    <input type="password" id="signupConfirmPassword" required
+                                        placeholder="Repeat password">
+                                    <span class="input-icon">🛡️</span>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-full">Sign Up</button>
+                            <p class="auth-switch">Already have an account? <a href="#" id="switchToLogin">Login</a></p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Goal Selection Screen -->
+            <div class="screen hidden" id="goalSelectionScreen">
+                <div class="screen-content">
+                    <h2 class="screen-title">Choose Your Fitness Goal</h2>
+                    <p class="screen-subtitle">Your workout and diet will be personalized based on this goal</p>
+
+                    <div class="goal-grid">
+                        <div class="goal-card" data-goal="weight_loss">
+                            <div class="goal-icon">🔥</div>
+                            <h3>Weight Loss</h3>
+                            <p>Burn fat and improve cardiovascular health</p>
+                        </div>
+                        <div class="goal-card" data-goal="weight_gain">
+                            <div class="goal-icon">💪</div>
+                            <h3>Weight Gain</h3>
+                            <p>Increase mass and overall body size</p>
+                        </div>
+                        <div class="goal-card" data-goal="muscle_gain">
+                            <div class="goal-icon">🏋️</div>
+                            <h3>Muscle Gain</h3>
+                            <p>Build lean muscle and increase strength</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feature Menu Screen -->
+            <div class="screen hidden" id="featureMenuScreen">
+                <div class="screen-content">
+                    <h2 class="screen-title">Welcome, <span id="displayUsername">Athlete</span></h2>
+                    <p class="screen-subtitle">What would you like to do today?</p>
+
+                    <div class="feature-menu-grid">
+                        <div class="feature-menu-card" id="menuWorkoutVideo">
+                            <div class="menu-icon">📺</div>
+                            <h3>Workout Video</h3>
+                            <p>Watch level-based tutorials</p>
+                        </div>
+                        <div class="feature-menu-card" id="menuStartWorkout">
+                            <div class="menu-icon">🏃</div>
+                            <h3>Start Workout</h3>
+                            <p>AI-powered real-time coaching</p>
+                        </div>
+                        <div class="feature-menu-card" id="menuDietSuggestion">
+                            <div class="menu-icon">🥗</div>
+                            <h3>Diet Suggestion</h3>
+                            <p>Personalized meal plan</p>
+                        </div>
+                    </div>
+
+                    <div class="screen-actions">
+                        <button class="btn btn-secondary" id="editGoalBtn">
+                            <span class="btn-icon">🎯</span>
+                            <span>Change Goal</span>
+                        </button>
+                        <button class="btn btn-secondary" id="logoutBtn">
+                            <span class="btn-icon">🚪</span>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mode Selection Screen -->
+            <div class="screen hidden" id="removed_modeSelectionScreen">
+                <div class="screen-content">
+                    <h2 class="screen-title">Choose Workout Type</h2>
+                    <p class="screen-subtitle">Select the style of training you want to do</p>
+
+                    <div class="exercise-grid">
+                        <div class="exercise-card" data-mode="gym">
+                            <div class="exercise-card-content">
+                                <span class="exercise-icon">🏋️</span>
+                                <h3>Gym Workout</h3>
+                                <p>Strength and conditioning</p>
+                            </div>
+                        </div>
+                        <div class="exercise-card" data-mode="yoga">
+                            <div class="exercise-card-content">
+                                <span class="exercise-icon">🧘</span>
+                                <h3>Yoga Flow</h3>
+                                <p>Flexibility and balance</p>
+                            </div>
+                        </div>
+                        <div class="exercise-card" data-mode="surya">
+                            <div class="exercise-card-content">
+                                <span class="exercise-icon">☀️</span>
+                                <h3>Surya Namaskar</h3>
+                                <p>Sun Salutation sequence</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="screen-actions">
+                        <button class="btn btn-secondary" id="backFromModeBtn">
+                            <span class="btn-icon">←</span>
+                            <span>Back</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exercise List Screen -->
+            <div class="screen hidden" id="exerciseListScreen">
+                <div class="screen-content">
+                    <h2 class="screen-title">Select Exercise</h2>
+                    <p class="screen-subtitle">Choose a workout to start training</p>
+
+                    <div class="exercise-grid" id="exerciseGrid">
+                        <!-- Populated by JS -->
+                    </div>
+
+                    <div class="screen-actions">
+                        <button class="btn btn-secondary" id="backFromListBtn">
+                            <span class="btn-icon">←</span>
+                            <span>Back</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Demo Video Screen -->
+            <div class="screen hidden" id="demoScreen">
+                <div class="demo-content">
+                    <h2 class="demo-title">
+                        <span class="demo-icon">📺</span>
+                        <span id="demoExerciseName">Squats</span> - Proper Form Demonstration
+                    </h2>
+                    <p class="demo-subtitle">Watch this video to learn the correct technique before starting your
+                        workout</p>
+
+                    <div class="demo-video-container">
+                        <!-- Default to YouTube Embed since we don't have local video -->
+                        <div class="youtube-embed" id="youtubeEmbed">
+                            <iframe width="100%" height="100%" src="https://www.youtube.com/embed/ultWZbUMPL8"
+                                title="Squat Tutorial" frameborder="0"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                    </div>
+
+                    <div class="demo-description">
+                        <h3>Key Points to Remember:</h3>
+                        <ul class="demo-checklist">
+                            <li>✅ Keep your back straight and chest up</li>
+                            <li>✅ Knees should stay behind your toes</li>
+                            <li>✅ Lower your hips until thighs are parallel to ground</li>
+                            <li>✅ Push through your heels to stand back up</li>
+                            <li>✅ Maintain steady breathing throughout</li>
+                        </ul>
+                    </div>
+
+                    <div class="demo-actions">
+                        <button class="btn btn-secondary" id="backFromDemoBtn">
+                            <span class="btn-icon">←</span>
+                            <span>Back</span>
+                        </button>
+                        <button class="btn btn-primary btn-large" id="startWorkoutBtn">
+                            <span>Start Workout</span>
+                            <span class="btn-icon">🏋️</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workout Screen -->
+            <div class="screen hidden" id="workoutScreen">
+                <div class="workout-layout">
+
+                    <!-- Video Feed Section -->
+                    <div class="video-section">
+                        <div class="video-container">
+                            <video id="videoElement" autoplay playsinline></video>
+                            <canvas id="canvasElement"></canvas>
+
+                            <!-- Live Feedback Overlay -->
+                            <div class="feedback-overlay" id="feedbackOverlay">
+                                <div class="feedback-message" id="feedbackMessage"></div>
+                            </div>
+
+                            <!-- Loading Indicator -->
+                            <div class="loading-indicator" id="loadingIndicator">
+                                <div class="spinner"></div>
+                                <p>Initializing camera and AI...</p>
+                            </div>
+                        </div>
+
+                        <!-- Workout Controls -->
+                        <div class="workout-controls">
+                            <button class="control-btn" id="pauseBtn">
+                                <span class="control-icon">⏸️</span>
+                                <span>Pause</span>
+                            </button>
+                            <button class="control-btn danger" id="stopBtn">
+                                <span class="control-icon">⏹️</span>
+                                <span>End Workout</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Stats Sidebar -->
+                    <div class="stats-sidebar">
+                        <div class="stat-card primary">
+                            <div class="stat-label">Reps</div>
+                            <div class="stat-value" id="repCount">0</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-label">Sets</div>
+                            <div class="stat-value" id="setCount">0</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-label">Form Accuracy</div>
+                            <div class="stat-value">
+                                <span id="formAccuracy">100</span><span class="stat-unit">%</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-label">Current Phase</div>
+                            <div class="stat-value phase" id="currentPhase">Standing</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-label">Calories Est.</div>
+                            <div class="stat-value"><span id="liveCalories">0</span> <small>kcal</small></div>
+                        </div>
+
+                        <!-- Form Quality Indicator -->
+                        <div class="form-quality">
+                            <div class="quality-label">Form Quality</div>
+                            <div class="quality-bar">
+                                <div class="quality-fill" id="qualityFill"></div>
+                            </div>
+                            <div class="quality-text" id="qualityText">Perfect</div>
+                        </div>
+
+                        <!-- Recent Corrections -->
+                        <div class="corrections-list">
+                            <h4>Recent Corrections</h4>
+                            <div class="corrections-container" id="correctionsContainer">
+                                <p class="no-corrections">No corrections yet - great form! 🎉</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Screen -->
+            <div class="screen hidden" id="resultsScreen">
+                <div class="results-content">
+                    <h2 class="results-title">Workout Complete! 🎉</h2>
+
+                    <!-- Summary Stats -->
+                    <div class="summary-grid">
+                        <div class="summary-card">
+                            <div class="summary-icon">🏋️</div>
+                            <div class="summary-value" id="summaryReps">0</div>
+                            <div class="summary-label">Total Reps</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-icon">✅</div>
+                            <div class="summary-value" id="summaryCorrect">0</div>
+                            <div class="summary-label">Perfect Form</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-icon">📊</div>
+                            <div class="summary-value">
+                                <span id="summaryAccuracy">0</span><span class="summary-unit">%</span>
+                            </div>
+                            <div class="summary-label">Accuracy</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-icon">⏱️</div>
+                            <div class="summary-value" id="summaryDuration">0:00</div>
+                            <div class="summary-label">Duration</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-icon">🔥</div>
+                            <div class="summary-value" id="summaryCalories">0</div>
+                            <div class="summary-label">Calories Burned</div>
+                        </div>
+                    </div>
+
+                    <!-- AI Analysis Section -->
+                    <div class="analysis-section">
+                        <h3>AI Performance Analysis</h3>
+                        <div class="analysis-loading" id="analysisLoading">
+                            <div class="spinner"></div>
+                            <p>Analyzing your workout...</p>
+                        </div>
+                        <div class="analysis-content hidden" id="analysisContent">
+                            <div class="analysis-summary" id="analysisSummary"></div>
+
+                            <div class="analysis-columns">
+                                <div class="analysis-column">
+                                    <h4 class="column-title success">💪 Strengths</h4>
+                                    <ul class="analysis-list" id="strengthsList"></ul>
+                                </div>
+                                <div class="analysis-column">
+                                    <h4 class="column-title warning">⚠️ Areas to Improve</h4>
+                                    <ul class="analysis-list" id="weaknessesList"></ul>
+                                </div>
+                            </div>
+
+                            <!-- Personalized Drills -->
+                            <div class="drills-section">
+                                <h4>Personalized Corrective Drills</h4>
+                                <div class="drills-container" id="drillsContainer"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="results-actions">
+                        <button class="btn btn-secondary" id="newWorkoutBtn">
+                            <span>New Workout</span>
+                        </button>
+                        <button class="btn btn-primary" id="backToHomeBtn">
+                            <span>Back to Home</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- Diet Suggestion Screen -->
+            <div class="screen hidden" id="dietScreen">
+                <div class="screen-content">
+                    <h2 class="screen-title">Personalized Diet Plan</h2>
+                    <p class="screen-subtitle" id="dietGoalTitle">Based on your Weight Loss goal</p>
+
+                    <div class="diet-container">
+                        <div class="diet-header">
+                            <button class="btn btn-primary" id="readDietBtn">
+                                <span>Listen to Plan</span>
+                                <span class="btn-icon">🔊</span>
+                            </button>
+                        </div>
+
+                        <div class="diet-plan-grid">
+                            <div class="diet-card">
+                                <h4>🍳 Breakfast</h4>
+                                <div id="breakfastContent" class="diet-info"></div>
+                            </div>
+                            <div class="diet-card">
+                                <h4>🥗 Lunch</h4>
+                                <div id="lunchContent" class="diet-info"></div>
+                            </div>
+                            <div class="diet-card">
+                                <h4>🍲 Dinner</h4>
+                                <div id="dinnerContent" class="diet-info"></div>
+                            </div>
+                            <div class="diet-card">
+                                <h4>🍎 Snacks</h4>
+                                <div id="snacksContent" class="diet-info"></div>
+                            </div>
+                        </div>
+
+                        <div class="diet-tips-section">
+                            <h4>💡 Pro Tips</h4>
+                            <ul id="dietTipsList" class="diet-tips"></ul>
+                        </div>
+                    </div>
+
+                    <div class="screen-actions">
+                        <button class="btn btn-secondary" id="backFromDietBtn">
+                            <span class="btn-icon">←</span>
+                            <span>Back</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Powered by MediaPipe & Google Gemini AI</p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
+    <script src="auth.js?v=1.7"></script>
+    <script src="diet.js?v=1.7"></script>
+    <script src="pose-detector.js?v=1.7"></script>
+    <script src="form-analyzer.js?v=1.7"></script>
+    <script src="feedback-manager.js?v=1.7"></script>
+    <script src="audio-service.js?v=1.7"></script>
+    <script src="rep-counter.js?v=1.7"></script>
+    <script src="analytics.js?v=1.7"></script>
+    <script src="app.js?v=1.7"></script>
+</body>
+
+</html>
